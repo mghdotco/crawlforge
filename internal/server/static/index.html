@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrawlForge — Technical SEO, CWV &amp; GEO Audit Engine</title>
+<style>
+  :root {
+    --bg:#090e1a; --panel:#111827; --panel-2:#0f172a; --border:#1e293b;
+    --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --accent-2:#6366f1;
+    --good:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%); color: var(--text); min-height:100vh; }
+  .shell { max-width:1280px; margin:0 auto; padding:24px 20px 56px; }
+  .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); display:grid; place-items:center; font-weight:800; color:#090e1a; }
+  h1 { margin:0; font-size:22px; letter-spacing:-0.02em; }
+  .tag { font-size:12px; color:var(--muted); }
+  .audit-form { display:flex; flex-wrap:wrap; gap:10px; background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:14px; margin-bottom:24px; }
+  input, select, button { font:inherit; border-radius:9px; border:1px solid var(--border); padding:10px 13px; background:var(--panel-2); color:var(--text); }
+  input[type="url"] { flex:1 1 320px; }
+  input[type="number"] { width:100px; }
+  button.primary { background:linear-gradient(135deg, var(--accent), #0ea5e9); color:#082f49; font-weight:700; border:none; cursor:pointer; padding:10px 18px; }
+  button.primary:disabled { opacity:.6; cursor:wait; }
+  button.ghost { background:var(--panel-2); cursor:pointer; font-size:13px; padding:7px 11px; color:#cbd5e1; }
+  button.ghost:hover { border-color:var(--accent); color:#fff; }
+  .layout { display:grid; grid-template-columns:280px 1fr; gap:20px; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .history-item { padding:11px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; cursor:pointer; background:var(--panel-2); }
+  .history-item.active { border-color:var(--accent); }
+  .history-url { font-size:13px; font-weight:600; word-break:break-all; }
+  .history-meta { font-size:11px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between; }
+  .gauges { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:18px; }
+  .gauge-card { background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; align-items:center; gap:12px; }
+  .g-label { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .g-score { font-size:24px; font-weight:700; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:16px 0 12px; }
+  .exports { display:flex; flex-wrap:wrap; gap:6px; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; }
+  .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; background:var(--panel-2); }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  tr:last-child td { border-bottom:none; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-transform:uppercase; }
+  .sev-critical { background:rgba(239,68,68,.2); color:#fca5a5; }
+  .sev-warning { background:rgba(245,158,11,.2); color:#fcd34d; }
+  .sev-info { background:rgba(56,189,248,.2); color:#7dd3fc; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; color:#cbd5e1; word-break:break-all; }
+  .status { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .error-box { padding:10px 14px; border-radius:10px; background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.35); color:#fecaca; margin-bottom:16px; display:none; }
+  footer { margin-top:32px; color:var(--muted); font-size:12px; text-align:center; }
+  footer a { color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">CF</div>
+      <div>
+        <h1>CrawlForge</h1>
+        <div class="tag">Technical SEO &middot; Core Web Vitals Budget &middot; AI-Search (GEO/AEO)</div>
+      </div>
+    </div>
+    <div class="tag" id="healthStatus">Connecting...</div>
+  </div>
+
+  <form class="audit-form" id="auditForm">
+    <input type="url" id="targetUrl" placeholder="https://example.com" required>
+    <input type="number" id="maxPages" min="1" max="100" value="25" title="Max pages">
+    <button type="submit" class="primary" id="runBtn">Run Audit</button>
+  </form>
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="layout">
+    <aside class="card">
+      <div class="g-label" style="margin-bottom:10px">Audit History</div>
+      <div id="historyList"><div class="tag">No audits yet.</div></div>
+    </aside>
+
+    <main class="card" id="detailPanel">
+      <div class="tag">Select an audit or run a new crawl to inspect scores, AI crawler policies, and remediation priorities.</div>
+    </main>
+  </div>
+
+  <footer>CrawlForge v1.0 &middot; MIT License &middot; Built by <a href="https://mghdotco.ir" target="_blank" rel="noopener noreferrer">MGH.CO</a></footer>
+</div>
+
+<script>
+let currentReport = null;
+let allAudits = [];
+
+function esc(str) {
+  const el = document.createElement('span');
+  el.textContent = str == null ? '' : String(str);
+  return el.innerHTML;
+}
+
+function gaugeColor(score) {
+  if (score < 60) return '#ef4444';
+  if (score < 85) return '#f59e0b';
+  return '#22c55e';
+}
+
+function renderGauge(label, score, grade) {
+  const r = 22, c = 2 * Math.PI * r;
+  const off = c * (1 - Math.max(0, Math.min(100, score)) / 100);
+  const col = gaugeColor(score);
+  return `<div class="gauge-card">
+    <svg width="54" height="54" viewBox="0 0 54 54">
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="#1e293b" stroke-width="5"/>
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="${col}" stroke-width="5"
+        stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
+        stroke-linecap="round" transform="rotate(-90 27 27)"/>
+      <text x="27" y="32" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">${esc(grade)}</text>
+    </svg>
+    <div><div class="g-label">${esc(label)}</div><div class="g-score">${esc(score)}</div></div>
+  </div>`;
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  if (!msg) { box.style.display = 'none'; return; }
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+
+async function loadHealth() {
+  try {
+    const res = await fetch('/api/health');
+    const data = await res.json();
+    document.getElementById('healthStatus').textContent = `Engine v${data.version} · Ready`;
+  } catch {
+    document.getElementById('healthStatus').textContent = 'Offline';
+  }
+}
+
+async function loadHistory(selectId) {
+  const res = await fetch('/api/audits');
+  const data = await res.json();
+  allAudits = data.audits || [];
+  const host = document.getElementById('historyList');
+  if (!allAudits.length) {
+    host.innerHTML = '<div class="tag">No audits yet.</div>';
+    return;
+  }
+  host.innerHTML = allAudits.map(a => `
+    <div class="history-item ${currentReport && currentReport.id === a.id ? 'active' : ''}" data-id="${esc(a.id)}">
+      <div class="history-url">${esc(a.targetUrl)}</div>
+      <div class="history-meta"><span>${a.pages} pages</span><strong>${a.scores.overall}/100 (${esc(a.scores.grade)})</strong></div>
+    </div>
+  `).join('');
+  host.querySelectorAll('.history-item').forEach(el => {
+    el.addEventListener('click', () => loadReport(el.dataset.id));
+  });
+  if (selectId) {
+    await loadReport(selectId);
+  } else if (!currentReport && allAudits.length) {
+    await loadReport(allAudits[0].id);
+  }
+}
+
+async function loadReport(id) {
+  const res = await fetch(`/api/audits/${encodeURIComponent(id)}`);
+  if (!res.ok) return;
+  currentReport = await res.json();
+  document.querySelectorAll('.history-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === id);
+  });
+  renderReport(currentReport);
+}
+
+function renderReport(rep) {
+  const panel = document.getElementById('detailPanel');
+  const s = rep.scores;
+  const aiBots = (rep.robots && rep.robots.aiBots) || [];
+  panel.innerHTML = `
+    <div class="toolbar" style="margin-top:0">
+      <div>
+        <div class="g-label">Report ${esc(rep.id)}</div>
+        <div style="font-size:18px;font-weight:700;word-break:break-all">${esc(rep.targetUrl)}</div>
+        <div class="tag">${rep.graph.totalPages} pages &middot; ${rep.graph.internalEdges} edges &middot; Avg TTFB ${Math.round(rep.graph.averageTtfbMs)} ms &middot; ${rep.durationMs} ms</div>
+      </div>
+      <div class="exports">
+        <a href="/api/audits/${esc(rep.id)}/report/html" target="_blank"><button type="button" class="ghost">HTML</button></a>
+        <a href="/api/audits/${esc(rep.id)}/report/markdown" target="_blank"><button type="button" class="ghost">Markdown</button></a>
+        <a href="/api/audits/${esc(rep.id)}/report/sarif" target="_blank"><button type="button" class="ghost">SARIF</button></a>
+        <a href="/api/audits/${esc(rep.id)}/report/json" target="_blank"><button type="button" class="ghost">JSON</button></a>
+      </div>
+    </div>
+
+    <div class="gauges">
+      ${renderGauge('Overall', s.overall, s.grade)}
+      ${renderGauge('SEO', s.seo.score, s.seo.grade)}
+      ${renderGauge('GEO / AEO', s.geo.score, s.geo.grade)}
+      ${renderGauge('Performance', s.performance.score, s.performance.grade)}
+      ${renderGauge('Security', s.security.score, s.security.grade)}
+    </div>
+
+    <div class="status">
+      robots.txt: <strong>${rep.robots.found ? 'Found' : 'Missing'}</strong> &middot;
+      Sitemap URLs: <strong>${rep.sitemap.totalUrls}</strong> &middot;
+      /llms.txt: <strong>${rep.llms.found ? 'Found' : 'Missing'}</strong> &middot;
+      AI Bots Allowed: <strong>${aiBots.filter(b => b.allowed).length}/${aiBots.length}</strong>
+    </div>
+
+    <div class="toolbar">
+      <div class="g-label">Findings Explorer (${(rep.allIssues || []).length})</div>
+      <div class="filters">
+        <input type="search" id="issueSearch" placeholder="Search issues or URLs...">
+        <select id="catFilter">
+          <option value="">All Pillars</option>
+          <option value="seo">SEO</option>
+          <option value="geo">GEO/AEO</option>
+          <option value="performance">Performance</option>
+          <option value="security">Security</option>
+        </select>
+        <select id="sevFilter">
+          <option value="">All Severities</option>
+          <option value="critical">Critical</option>
+          <option value="warning">Warning</option>
+          <option value="info">Info</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Severity</th><th>Pillar</th><th>Finding</th><th>URL</th><th>Fix</th></tr></thead>
+        <tbody id="issuesBody"></tbody>
+      </table>
+    </div>
+  `;
+
+  const applyFilters = () => {
+    const q = document.getElementById('issueSearch').value.toLowerCase();
+    const cat = document.getElementById('catFilter').value;
+    const sev = document.getElementById('sevFilter').value;
+    const rows = (rep.allIssues || []).filter(i => {
+      if (cat && i.category !== cat) return false;
+      if (sev && i.severity !== sev) return false;
+      if (q && !(i.title + ' ' + i.description + ' ' + i.url + ' ' + i.id).toLowerCase().includes(q)) return false;
+      return true;
+    }).slice(0, 120);
+    document.getElementById('issuesBody').innerHTML = rows.length ? rows.map(i => `
+      <tr>
+        <td><span class="badge sev-${esc(i.severity)}">${esc(i.severity)}</span></td>
+        <td>${esc(i.category)}</td>
+        <td><strong>${esc(i.title)}</strong><div class="tag">${esc(i.description)}</div></td>
+        <td class="mono">${esc(i.url || '<site>')}</td>
+        <td>${esc(i.recommendation)}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" class="tag">No issues match the current filters.</td></tr>';
+  };
+
+  document.getElementById('issueSearch').addEventListener('input', applyFilters);
+  document.getElementById('catFilter').addEventListener('change', applyFilters);
+  document.getElementById('sevFilter').addEventListener('change', applyFilters);
+  applyFilters();
+}
+
+document.getElementById('auditForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showError('');
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = 'Crawling...';
+  try {
+    const res = await fetch('/api/audits', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: document.getElementById('targetUrl').value.trim(),
+        maxPages: Number(document.getElementById('maxPages').value) || 25,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showError(data.error || 'Audit failed.');
+      return;
+    }
+    currentReport = data;
+    await loadHistory(data.id);
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Run Audit';
+  }
+});
+
+loadHealth();
+loadHistory();
+</script>
+</body>
+</html>

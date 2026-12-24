@@ -1,0 +1,14 @@
+bin/
+dist/
+coverage.out
+coverage.html
+*.log
+*.tmp
+.DS_Store
+.env
+.env.*
+crawlforge-data/
+report*.json
+report*.html
+report*.md
+report*.sarif

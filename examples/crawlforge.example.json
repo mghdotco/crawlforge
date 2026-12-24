@@ -1,0 +1,19 @@
+{
+  "startUrl": "https://example.com",
+  "maxPages": 40,
+  "maxDepth": 4,
+  "concurrency": 6,
+  "rateLimitPerHost": 8,
+  "timeoutSeconds": 12,
+  "respectRobots": true,
+  "includeSubdomains": false,
+  "userAgent": "CrawlForge/1.0 (+https://mghdotco.ir)",
+  "budgets": {
+    "maxTtfbMs": 600,
+    "maxHtmlBytes": 204800,
+    "maxBlockingScripts": 1,
+    "maxDomNodes": 1200,
+    "minWordCount": 250,
+    "maxClickDepth": 3
+  }
+}

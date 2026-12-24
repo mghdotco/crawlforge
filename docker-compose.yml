@@ -1,0 +1,13 @@
+services:
+  crawlforge:
+    build: .
+    container_name: crawlforge
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - crawlforge-data:/data
+    command: ["serve", "--addr", "0.0.0.0:8080", "--data", "/data", "--seed-demo"]
+    restart: unless-stopped
+
+volumes:
+  crawlforge-data:
