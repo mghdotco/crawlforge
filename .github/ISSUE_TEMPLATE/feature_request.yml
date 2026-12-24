@@ -1,0 +1,30 @@
+name: Feature / analyzer rule request
+description: Propose a new SEO, GEO/AEO, Core Web Vitals, security rule, or CLI capability.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: Area / Pillar
+      options:
+        - Technical SEO
+        - GEO / AEO (AI-Search)
+        - Performance / Core Web Vitals
+        - Security
+        - Crawler / Link Graph
+        - CLI / REST API / Dashboard
+        - Reports / CI Integration
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What real maintenance or auditing gap does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Include rule ID, severity, or sample CLI/API design if known.

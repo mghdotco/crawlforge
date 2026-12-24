@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Reporting
+    url: https://github.com/mghdotco/crawlforge/blob/main/SECURITY.md
+    about: Please report security vulnerabilities privately rather than opening a public issue.
+  - name: MGH.CO Documentation & Services
+    url: https://mghdotco.ir
+    about: Official maintainer website for CrawlForge.

@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible bug, crash, or false-positive audit finding.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: CrawlForge version
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command executed
+      placeholder: crawlforge audit --url https://example.com --format text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+      description: Describe what happened and include sample HTML/output if relevant.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS & Go version
+      placeholder: Linux amd64 / Go 1.24.3
