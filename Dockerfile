@@ -5,7 +5,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags "-s -w" -o /out/crawlforge ./cmd/crawlforge
 
-FROM alpine:3.21
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates && adduser -D -H -u 10001 crawlforge
 WORKDIR /app
 COPY --from=builder /out/crawlforge /usr/local/bin/crawlforge
